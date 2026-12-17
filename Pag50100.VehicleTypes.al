@@ -7,6 +7,8 @@ page 50100 "Vehicle Types"
     UsageCategory = Lists;
     CardPageId = "Vehicle Types Card";
 
+
+
     layout
     {
         area(Content)
@@ -28,10 +30,12 @@ page 50100 "Vehicle Types"
                 field("Parent Brand Name"; Rec."Parent Brand Name")
                 {
                     ToolTip = 'Specifies the value of the Parent Brand Name field.', Comment = '%';
+                    Visible = ShowParentBrands;
                 }
                 field("Parent No."; Rec."Parent No.")
                 {
                     ToolTip = 'Specifies the value of the Parent No. field.', Comment = '%';
+                    Visible = ShowParentBrands;
                 }
                 field("Updated By"; Rec."Updated By")
                 {
@@ -44,4 +48,49 @@ page 50100 "Vehicle Types"
             }
         }
     }
+    actions
+    {
+        area(Processing)
+        {
+            action("Import Brands")
+            {
+                Caption = 'Import Vehicle Brands';
+                Image = Import;
+                Promoted = true;
+                PromotedCategory = Process;
+                Visible = not showParentBrands;
+                trigger OnAction()
+                begin
+                    Xmlport.Run(Xmlport::"Vehicle Brands", false, true);
+                end;
+            }
+            action("Import Brand Models")
+            {
+                Caption = 'Import Vehicle Brand Models';
+                Image = Import;
+                Promoted = true;
+                PromotedCategory = Process;
+                visible = showParentBrands;
+                trigger OnAction()
+                begin
+                    Xmlport.Run(Xmlport::"Vehicle Brand Models", false, true);
+                end;
+            }
+        }
+
+    }
+    trigger OnAfterGetRecord()
+    begin
+        // Check if the first record in the list page has "Parent No." field set to 0
+        if Rec."Parent No." = 0 then begin
+            // Do not show parent brand fields since value is 0
+            ShowParentBrands := false;
+        end else begin
+            // Show parent brand fields since field is not 0
+            ShowParentBrands := true;
+        end;
+    end;
+
+    var
+        ShowParentBrands: Boolean;
 }

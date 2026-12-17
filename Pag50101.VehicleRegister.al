@@ -44,4 +44,21 @@ page 50101 "Vehicle Register"
             }
         }
     }
+    actions
+    {
+        area(Processing)
+        {
+            action("Import Vehicles")
+            {
+                Caption = 'Import Vehicles';
+                Image = Import;
+                Promoted = true;
+                PromotedCategory = Process;
+                trigger OnAction()
+                begin
+                    Xmlport.Run(Xmlport::"Vehicle Register", false, true);
+                end;
+            }
+        }
+    }
 }

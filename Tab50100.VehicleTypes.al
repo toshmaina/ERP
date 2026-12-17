@@ -3,6 +3,8 @@ table 50100 "Vehicle Types"
     Caption = 'Vehicle Types';
     DataClassification = ToBeClassified;
     DataCaptionFields = "No.", "Brand Name";
+    LookupPageId = "Vehicle Types"; // List page
+    DrillDownPageId = "Vehicle Types"; // List page
 
     fields
     {
@@ -72,15 +74,10 @@ table 50100 "Vehicle Types"
     end;
 
     trigger OnDelete()
+    var
+        GlobalFunctions: Codeunit "Global Functions";
     begin
-        // Confirm to proceed with deletion
-        if not (Confirm('Are you sure you want to delete this record?')) then begin
-            // Confirm - No
-            Error('Record deletion has been cancelled');
-        end else begin
-            // Confirm - Yes
-            Message('Record will be deleted!');
-        end;
-        ;
+        // Prevent deletion of a vehicle type if it has child vehicle types
+        GlobalFunctions.ConfirmRecordDeletion();
     end;
 }
