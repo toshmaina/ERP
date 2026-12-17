@@ -121,4 +121,107 @@ codeunit 50102 "Vehicle Management Service"
         // Response message
         exit('New Vehicle has been created successfully');
     end;
+
+    procedure UpdateVehicleType(
+        VehicleTypeNo: Integer;
+        BrandName: Text;
+        Description: Text;
+        LogoImageB64: Text;
+        ParentBrandNo: Integer
+    ): Text
+    var
+        ExistingVehicleType: Record "Vehicle Types";
+        TempBlob: Codeunit "Temp Blob";
+        OutStr: OutStream;
+        Base64Convert: Codeunit "Base64 Convert";
+        StoreImageRef: FieldRef;
+        StoreRecRef: RecordRef;
+    begin
+        ExistingVehicleType.Reset();
+        ExistingVehicleType.SetRange("No.", VehicleTypeNo);
+
+        if ExistingVehicleType.FindFirst() then begin
+            ExistingVehicleType."Brand Name" := BrandName;
+            ExistingVehicleType.Description := Description;
+            if ParentBrandNo <> 0 then
+                ExistingVehicleType."Parent No." := ParentBrandNo;
+
+            if LogoImageB64 <> '' then begin
+                TempBlob.CreateOutStream(OutStr);
+                Base64Convert.FromBase64(LogoImageB64, OutStr);
+                Clear(ExistingVehicleType."Logo/Image");
+                StoreRecRef.Open(50100);
+                StoreImageRef := StoreRecRef.Field(ExistingVehicleType.FieldNo("Logo/Image"));
+                TempBlob.ToFieldRef(StoreImageRef);
+                StoreImageRef.TestField();
+                ExistingVehicleType."Logo/Image" := StoreImageRef.Value;
+                ExistingVehicleType.TestField("Logo/Image");
+            end;
+
+            ExistingVehicleType.Modify(true);
+            exit('Vehicle Type has been updated successfully');
+        end;
+
+        Error('Vehicle Type referenced by no. %1 does NOT exist in the records', VehicleTypeNo);
+    end;
+
+    procedure UpdateVehicle(
+    VehicleNo: Integer;
+    VehicleTypeNo: Integer;
+    Description: Text;
+    RegistrationNo: Text
+): Text
+    var
+        ExistingVehicle: Record "Vehicle Register";
+    begin
+        // First Check if the vehicle exists
+        ExistingVehicle.Reset();
+
+        ExistingVehicle.SetRange("No.", VehicleNo);
+
+        if ExistingVehicle.FindFirst then begin
+            ExistingVehicle."Vehicle Type No." := VehicleTypeNo;
+            // Validate the TableRelation of the "Vehicle Type No." field
+            ExistingVehicle.Validate("Vehicle Type No.");
+
+            ExistingVehicle.Description := Description;
+
+            ExistingVehicle."Registration No." := RegistrationNo;
+            // Run the validation logic on the OnValidate trigger of the field
+            ExistingVehicle.Validate("Registration No.");
+
+            ExistingVehicle.Modify(true);
+
+            // Response message
+            exit('Vehicle details has been modified successfully');
+        end else begin
+            // Vehicle has NOT been found
+            Error('Vehicle referenced by no. %1 does NOT exist in the records', VehicleNo);
+        end;
+    end;
+
+    procedure DeleteVehicleType(
+    VehicleTypeNo: Integer
+): Text
+    var
+        ExistingVehicleType: Record "Vehicle Types";
+    begin
+        // First Check if the vehicle type exists
+        ExistingVehicleType.Reset;
+
+        // Filter using the VehicleNo field
+        ExistingVehicleType.SetRange("No.", VehicleTypeNo);
+
+        if ExistingVehicleType.FindFirst then begin
+            // Vehicle has been found
+            // Delete the Vehicle Type record without running the OnDelete trigger
+            ExistingVehicleType.Delete(false);
+
+            // Response message
+            exit('Vehicle Type has been deleted successfully');
+        end else begin
+            // Vehicle Type has NOT been found
+            Error('Vehicle Type referenced by no. %1 does NOT exist in the records', VehicleTypeNo);
+        end;
+    end;
 }
