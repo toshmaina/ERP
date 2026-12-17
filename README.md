@@ -11,6 +11,8 @@ AL Vehicle Management is a Microsoft Dynamics 365 Business Central application f
 - Generate vehicle brand and vehicle register per model reports.
 - Use a shared deletion confirmation codeunit.
 - Run example calculator and vehicle-management codeunits.
+- Expose vehicle types through a Business Central API page.
+- Create, update, and delete vehicle records and vehicle types through integration codeunits.
 - Use included Postman workspace metadata for API or integration experiments.
 
 ## Requirements
@@ -56,6 +58,7 @@ The application manifest has no external dependencies and uses object ID range `
 | `Tab50102.VehicleManagementRCCue.al` | Role-center cue data |
 | `Pag50100-50105*.al` | Vehicle list, card, role-center, and supporting pages |
 | `Pag50106-50108*.al` | Vehicle role center and headline/cue components |
+| `Pag50109.VehicleTypesAPI.al` | OData/API page for vehicle types |
 | `Cod50100-50102*.al` | Shared deletion, calculator, and vehicle-management codeunits |
 | `Xml50100-50102*.al` | XMLports for brands, brand models, and vehicles |
 | `Rep50100-50101*.al` / `.rdl` | Vehicle reports and layouts |
@@ -148,7 +151,25 @@ Division and modulus procedures reject a zero divisor.
 
 ### `Vehicle Management Service`
 
-Provides procedures for creating vehicle types/models and vehicles from AL code. Vehicle type creation supports optional base64 logo content and optional parent brand numbers.
+Provides procedures for creating, updating, and deleting vehicle types/models and vehicles from AL code:
+
+- `CreateVehicleType` creates a vehicle type or model and supports optional base64 logo content and parent brand numbers.
+- `UpdateVehicleType` updates an existing vehicle type or model.
+- `CreateVehicle` creates a vehicle record.
+- `UpdateVehicle` updates an existing vehicle record.
+- `DeleteVehicleType` deletes an existing vehicle type.
+
+Update and delete procedures return an error when the referenced record does not exist. The vehicle type update supports optional base64 logo content and optional parent brand numbers.
+
+## API
+
+`Vehicle Types API` is an API page for the `Vehicle Types` table. It is published with:
+
+- Group: `vehicleManagement`
+- Publisher: `vehiclePublisher`
+- Version: `v1.0`
+- Entity name: `vehicleType`
+- Entity set name: `vehicleTypes`
 
 These codeunits are library examples rather than a complete public API; procedure exposure and integration security should be reviewed before production use.
 
